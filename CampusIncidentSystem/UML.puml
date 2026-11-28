@@ -1,0 +1,64 @@
+@startuml
+interface NotificationStrategy {
+  +notifyIncident(incident: Incident): void
+}
+class EmailNotificationStrategy
+class SmsNotificationStrategy
+class InAppNotificationStrategy
+class NotificationContext {
+  -strategy: NotificationStrategy
+  +setStrategy(strategy: NotificationStrategy): void
+  +executeStrategy(incident: Incident): void
+}
+NotificationStrategy <|.. EmailNotificationStrategy
+NotificationStrategy <|.. SmsNotificationStrategy
+NotificationStrategy <|.. InAppNotificationStrategy
+NotificationContext o-- NotificationStrategy
+
+interface IncidentObserver {
+  +update(incident: Incident, previousStatus: String, newStatus: String): void
+}
+interface IncidentSubject {
+  +attach(observer: IncidentObserver): void
+  +detach(observer: IncidentObserver): void
+  +notifyObservers(previousStatus: String, newStatus: String): void
+}
+class LaboratoryTechnician
+class ITSupportStaff
+class DepartmentCoordinator
+IncidentObserver <|.. LaboratoryTechnician
+IncidentObserver <|.. ITSupportStaff
+IncidentObserver <|.. DepartmentCoordinator
+
+class Incident {
+  -id: int
+  -title: String
+  -description: String
+  -location: String
+  -status: IncidentStatus
+  -priority: IncidentPriority
+  +setStatus(status: IncidentStatus): void
+  +attach(observer: IncidentObserver): void
+  +detach(observer: IncidentObserver): void
+  +notifyObservers(previousStatus: String, newStatus: String): void
+}
+IncidentSubject <|.. Incident
+Incident o-- IncidentObserver
+
+class IncidentManager {
+  +createIncident(...): Incident
+  +getAllIncidents(): List<Incident>
+  +findById(id: int): Incident
+}
+class CampusIncidentApplication
+
+enum IncidentStatus
+enum IncidentPriority
+IncidentManager o-- Incident
+CampusIncidentApplication --> IncidentManager
+CampusIncidentApplication --> NotificationContext
+CampusIncidentApplication --> Incident
+CampusIncidentApplication --> IncidentObserver
+NotificationStrategy ..> Incident
+IncidentObserver ..> Incident
+@enduml
